@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Last Aisle</title>
+  <style>
+    :root { --red:#ff3d24; --cream:#f5efdf; --green:#93a87b; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      background:#090909; font-family:"Vazirmatn",sans-serif; overflow:hidden;
+    }
+    .stage {
+      position:relative; width:min(100vw,56.25vh); height:min(177.777vw,100vh);
+      aspect-ratio:9/16; overflow:hidden; background:#151713;
+      isolation:isolate;
+    }
+    .grain {
+      position:absolute; inset:-50%; z-index:20; opacity:.09; pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.75'/%3E%3C/svg%3E");
+      animation:grain .18s steps(2) infinite;
+    }
+    @keyframes grain {
+      0%{transform:translate(2%,1%) rotate(0)}
+      25%{transform:translate(-3%,2%) rotate(.5deg)}
+      50%{transform:translate(2%,-3%) rotate(-.5deg)}
+      75%{transform:translate(-2%,-1%) rotate(.2deg)}
+    }
+    .ceiling {
+      position:absolute; inset:0 0 68% 0;
+      background:linear-gradient(175deg,#77785f 0 60%,#34372d 61%);
+      border-bottom:4px solid #25291f;
+    }
+    .lights { position:absolute; z-index:2; top:7%; left:11%; right:11%; height:8%; display:flex; justify-content:space-around; }
+    .light {
+      width:22%; height:18%; background:#f6efbe; border-radius:0 0 50% 50%;
+      box-shadow:0 12px 26px 8px rgba(242,234,173,.28);
+      animation:flicker 4s infinite;
+    }
+    .light:nth-child(2){animation-delay:.7s}.light:nth-child(3){animation-delay:1.4s}
+    @keyframes flicker { 0%,91%,94%,100%{opacity:1} 92%,93%{opacity:.25} }
+
+    .shelf { position:absolute; right:-3%; width:106%; height:19%; background:#292d25; border-bottom:10px solid #11140f; overflow:hidden; }
+    .shelf.one { top:22%; transform:skewY(-2deg); }
+    .shelf.two { top:43%; transform:skewY(2deg); }
+    .shelf.three { top:64%; transform:skewY(-1deg); }
+    .product-row { position:absolute; bottom:10px; left:2%; right:2%; display:flex; align-items:flex-end; gap:2.5%; direction:ltr; }
+    .product {
+      width:9%; height:72px; border-radius:5px 5px 2px 2px;
+      background:linear-gradient(90deg,#c8baa0 0 20%,#e8dfca 21% 70%,#867b67 71%);
+      box-shadow:inset 0 -12px rgba(0,0,0,.12); transform-origin:bottom;
+    }
+    .product:nth-child(3n){background:linear-gradient(90deg,#6d7d58,#b1b58a,#586047)}
+    .product:nth-child(4n){height:58px;background:linear-gradient(90deg,#a9a18e,#f2e6bf,#777160)}
+    .product:nth-child(7n){background:linear-gradient(90deg,#7a3830,#c66a58,#58302b)}
+    .floor { position:absolute; inset:82% 0 0; background:linear-gradient(150deg,#3b3d34,#171914); border-top:5px solid #20231d; }
+    .aisle-lines { position:absolute; inset:82% 0 0; opacity:.28; background:repeating-linear-gradient(90deg,transparent 0 11.5%,#aeb1a1 11.8% 12%); transform-origin:top; }
+
+    .exit-sign {
+      position:absolute; z-index:4; left:50%; top:13%; transform:translateX(-50%);
+      background:#2a6b50; color:#d7e5c7; border:3px solid #132d21;
+      padding:4px 16px; font-size:clamp(13px,3.2vw,23px); letter-spacing:3px;
+      box-shadow:0 0 16px #78a895; animation:exit 2.2s infinite;
+    }
+    @keyframes exit { 50%{opacity:.65} }
+
+    .family { position:absolute; z-index:8; width:72%; height:34%; right:12%; bottom:7%; filter:drop-shadow(12px 16px 10px rgba(0,0,0,.38)); }
+    .family div { position:absolute; }
+    .person { width:30%; height:50%; bottom:0; border-radius:48% 48% 18% 18%; }
+    .person .head { width:46%; height:38%; left:27%; top:-25%; border-radius:50%; background:#a99e86; border:2px solid #23251f; }
+    .person .hair { width:52%; height:23%; left:23%; top:-27%; border-radius:70% 70% 35% 35%; background:#24241f; z-index:2; }
+    .person .face { width:2px; height:2px; top:-10%; left:48%; background:#24241f; z-index:3; box-shadow:13px 4px #24241f; }
+    .person .body { width:100%; height:78%; bottom:0; border-radius:48% 48% 12% 12%; background:#626955; border:2px solid #22241f; }
+    .person .arm { width:18%; height:62%; top:18%; background:#9e947d; border-radius:20px; border:2px solid #22241f; }
+    .person .arm.l { left:-10%; transform:rotate(22deg)} .person .arm.r { right:-10%; transform:rotate(-22deg)}
+    .dad { left:11%; height:74%; }.dad .body{background:#4e5b55}.dad .head{background:#ae9d80}
+    .mom { left:38%; height:66%; }.mom .body{background:#b8ae88}.mom .head{background:#b09d7e}.mom .hair{height:38%;border-radius:50% 50% 20% 20%}
+    .child { right:8%; height:52%; }.child .body{background:#9a6d4f}.child .head{background:#b8a184}.child .hair{height:26%;background:#4a3328}
+    .family { animation:shake 3.2s ease-in-out infinite; }
+    @keyframes shake { 0%,88%,100%{transform:translate(0,0)} 90%{transform:translate(-2px,1px) rotate(-1deg)} 94%{transform:translate(3px,-1px) rotate(1deg)} }
+
+    .zombie {
+      position:absolute; z-index:7; width:18%; height:27%; bottom:14%; left:-22%;
+      animation:zombieWalk 12s linear infinite;
+    }
+    @keyframes zombieWalk {
+      0%,8%{transform:translateX(-30%)}
+      35%,70%{transform:translateX(185%)}
+      100%{transform:translateX(580%)}
+    }
+    .zombie .head { position:absolute; width:45%; height:22%; left:27%; top:0; border-radius:48%; background:#87986e; border:2px solid #25291f; }
+    .zombie .hair { position:absolute; width:48%; height:8%; left:25%; top:-3%; border-radius:50%; background:#3a3e32; z-index:2}
+    .zombie .eye { position:absolute; width:5px;height:5px;background:#ffeb99;top:8%;left:38%;z-index:3;border-radius:50%;box-shadow:18px 2px #ffeb99}
+    .zombie .body { position:absolute;width:60%;height:55%;left:20%;top:20%;background:#6f3150;border-radius:40% 40% 12% 12%;border:2px solid #25291f}
+    .zombie .arm { position:absolute;width:13%;height:48%;top:24%;background:#87986e;border-radius:20px;border:2px solid #25291f}
+    .zombie .arm.l{left:12%;transform:rotate(50deg)}.zombie .arm.r{right:11%;transform:rotate(-55deg)}
+
+    .blood { position:absolute; z-index:9; width:7px;height:7px;border-radius:50%;background:#aa2419;opacity:.8;box-shadow:15px 25px #7f1c14,44px 10px #7f1c14,-18px 50px #aa2419;animation:drip 5s linear infinite }
+    .blood.one{left:22%;top:68%}.blood.two{right:18%;top:54%;animation-delay:2s}
+    @keyframes drip{to{transform:translateY(70px);opacity:0}}
+
+    .title {
+      position:absolute; z-index:12; top:7%; right:7%; left:7%; text-align:center;
+      color:var(--cream); text-shadow:0 4px 0 #1c1e18,0 8px 18px #000;
+      font-weight:900; line-height:.92; letter-spacing:-2px;
+      font-size:clamp(38px,10.8vw,78px);
+    }
+    .title .small { display:block; font-size:.34em; letter-spacing:.22em; color:#bac09d; margin-bottom:8px; }
+    .title .danger { color:var(--red); }
+    .title { animation:titleIn 12s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes titleIn {
+      0%{transform:translateY(-140%) scale(.9);opacity:0}
+      8%,72%{transform:translateY(0) scale(1);opacity:1}
+      82%,100%{transform:translateY(-20px) scale(1.04);opacity:0}
+    }
+    .alert {
+      position:absolute; z-index:13; bottom:3.5%; left:50%; transform:translateX(-50%);
+      width:max-content; max-width:90%; text-align:center; color:#eee9d8;
+      background:rgba(17,20,15,.92); border-right:5px solid var(--red); border-left:5px solid var(--red);
+      padding:9px 18px; font-size:clamp(16px,4.4vw,28px); font-weight:800;
+      animation:alert 12s ease both;
+    }
+    @keyframes alert {
+      0%,18%{opacity:0;transform:translate(-50%,30px)}
+      27%,70%{opacity:1;transform:translate(-50%,0)}
+      82%,100%{opacity:0;transform:translate(-50%,20px)}
+    }
+    .flash { position:absolute; z-index:30; inset:0; background:white; opacity:0; pointer-events:none; animation:flash 12s steps(1) infinite;}
+    @keyframes flash { 0%,71.5%,72.5%,100%{opacity:0}72%{opacity:.35}}
+    .scanlines {position:absolute;z-index:19;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 5px);pointer-events:none}
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="ceiling"></div>
+    <div class="lights"><i class="light"></i><i class="light"></i><i class="light"></i></div>
+    <div class="exit-sign">EXIT</div>
+    <div class="shelf one"><div class="product-row"><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i></div></div>
+    <div class="shelf two"><div class="product-row"><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i></div></div>
+    <div class="shelf three"><div class="product-row"><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i><i class="product"></i></div></div>
+    <div class="floor"></div><div class="aisle-lines"></div>
+    <div class="blood one"></div><div class="blood two"></div>
+    <div class="family">
+      <div class="person dad"><i class="body"></i><i class="head"></i><i class="hair"></i><i class="face"></i><i class="arm l"></i><i class="arm r"></i></div>
+      <div class="person mom"><i class="body"></i><i class="head"></i><i class="hair"></i><i class="face"></i><i class="arm l"></i><i class="arm r"></i></div>
+      <div class="person child"><i class="body"></i><i class="head"></i><i class="hair"></i><i class="face"></i><i class="arm l"></i><i class="arm r"></i></div>
+    </div>
+    <div class="zombie"><i class="hair"></i><i class="eye"></i><i class="head"></i><i class="body"></i><i class="arm l"></i><i class="arm r"></i></div>
+    <h1 class="title"><span class="small">شب گذشته</span>آخرین<br><span class="danger">راهرو</span></h1>
+    <div class="alert">آنها با زامبی‌ها محاصره شده‌اند</div>
+    <div class="scanlines"></div><div class="flash"></div><div class="grain"></div>
+  </main>
+</body>
+</html>
